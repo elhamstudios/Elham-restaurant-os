@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <title>Bella Casa | ELHAM Restaurant OS</title>
+  <style>
+    :root{--bg:#090711;--panel:#151122;--panel2:#1d1730;--purple:#a879ff;--pink:#e1a2ff;--text:#f7f2ff;--muted:#b9afc9;--line:#302642;--green:#a9f0c0}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#291647 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    button,input{font:inherit}button{cursor:pointer}.wrap{max-width:980px;margin:auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 22px}
+    .brand{font-size:13px;letter-spacing:.16em;color:var(--pink);font-weight:800}.restaurant{font-size:27px;font-weight:800;letter-spacing:-.04em}
+    .tag{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}
+    .hero{padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#201532,#120f1c 70%);box-shadow:0 18px 50px #0005}
+    .hero h1{font-size:clamp(28px,6vw,46px);line-height:1.04;margin:10px 0}.hero p{color:var(--muted);max-width:560px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.pill{border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(90deg,var(--purple),var(--pink));color:#160d24;font-weight:800}
+    .ghost{border:1px solid var(--line);border-radius:999px;padding:10px 15px;background:transparent;color:var(--text)}
+    .section{margin:26px 0}.section h2{font-size:20px;margin:0 0 13px}.muted{color:var(--muted)}
+    .categories{display:flex;gap:8px;overflow:auto;padding-bottom:8px}.category{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:9px 14px}.category.active{background:#392455;color:white;border-color:var(--purple)}
+    .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.item,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .item-top{display:flex;justify-content:space-between;gap:10px}.item h3{margin:0;font-size:16px}.price{color:var(--pink);font-weight:800;white-space:nowrap}.item p{color:var(--muted);font-size:13px;margin:8px 0 14px}
+    .small{font-size:12px;color:var(--muted)}.add{border:1px solid #684b8e;background:#241a36;color:#fff;border-radius:10px;padding:8px 12px}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.points{font-size:34px;font-weight:850;color:var(--pink)}
+    .chatbox{height:180px;overflow:auto;background:#0e0b16;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.bubble{padding:9px 11px;border-radius:12px;margin:7px 0;max-width:90%;font-size:13px}.bot{background:#251b36}.user{background:#49316a;margin-left:auto}
+    .chatrow{display:flex;gap:8px}.chatrow input,.form input{min-width:0;flex:1;background:#0e0b16;color:white;border:1px solid var(--line);border-radius:10px;padding:11px}
+    .form{display:grid;gap:9px}.form label{font-size:12px;color:var(--muted)}.form input{width:100%;margin-top:4px}
+    .cartline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+    footer{padding:25px 0;color:var(--muted);font-size:12px;text-align:center}
+    .notice{font-size:12px;color:var(--green);margin-top:10px}
+    @media(min-width:700px){.hero{padding:34px}.wrap{padding:28px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><div class="brand">POWERED BY ELHAM</div><div class="restaurant" id="restaurantName">Bella Casa</div></div><span class="tag">DEMO RESTAURANT</span></header>
+  <section class="hero">
+    <div class="tag">A better way to enjoy your favourites</div>
+    <h1>Good food.<br><span style="color:var(--pink)">Better rewards.</span></h1>
+    <p>Explore our menu, ask our digital assistant about dishes and collect loyalty points when you visit.</p>
+    <div class="row"><button class="pill" onclick="document.querySelector('#menuSection').scrollIntoView({behavior:'smooth'})">Explore menu</button><button class="ghost" onclick="document.querySelector('#loyalty').scrollIntoView({behavior:'smooth'})">My rewards</button></div>
+  </section>
+  <section class="section" id="menuSection"><h2>Our menu</h2><div class="categories" id="categories"></div><div class="menu" id="menu"></div></section>
+  <section class="section grid2">
+    <div class="card" id="loyalty"><div class="small">YOUR DEMO LOYALTY WALLET</div><div class="points"><span id="points">120</span> pts</div><p class="muted">Collect points on qualifying visits and exchange them for restaurant rewards.</p><div class="tag">Next demo reward: 150 points</div><p><button class="ghost" onclick="earnDemoPoints()">Simulate a visit +10 pts</button></p><div class="notice">Demo only — points are stored in this browser, not a live account.</div></div>
+    <div class="card"><div class="small">ELHAM AI MENU ASSISTANT</div><h2 style="margin:6px 0">Ask about the menu</h2><div class="chatbox" id="chat"><div class="bubble bot">Hi! I'm the Bella Casa demo assistant. Ask about vegetarian options or popular dishes.</div></div><div class="chatrow"><input id="question" placeholder="e.g. What is vegetarian?" onkeydown="if(event.key==='Enter')askAssistant()"><button class="pill" onclick="askAssistant()">Send</button></div><div class="small" style="margin-top:8px">Prototype responses only. A real AI model will be connected in a later milestone.</div></div>
+  </section>
+  <section class="section grid2">
+    <div class="card"><h2>Join the rewards club</h2><p class="muted">Register for updates and loyalty features. This demo does not send your details anywhere.</p><form class="form" id="signup"><label>Your name<input name="name" required maxlength="80" placeholder="Name"></label><label>Email address<input name="email" type="email" required maxlength="160" placeholder="you@example.com"></label><label style="display:flex;gap:8px;align-items:flex-start"><input style="width:auto;margin:2px 0" type="checkbox" required> I agree to this demo collecting my details for the loyalty experience.</label><button class="pill" type="submit">Join the demo</button></form><div id="signupMsg" class="notice"></div></div>
+    <div class="card"><h2>Your order preview</h2><div id="cart"><p class="muted">Your basket is empty.</p></div><div class="row"><strong id="total">R0.00</strong><button class="pill" onclick="placeDemoOrder()">Place demo order</button></div><div class="notice">No payment is taken and no order is sent to a kitchen.</div></div>
+  </section>
+  <footer>ELHAM Restaurant OS · Prototype 0.1 · Bella Casa is sample content</footer>
+</div>
+<script>
+const dishes=[
+ {name:"Grilled Lemon Chicken",cat:"Mains",price:189,desc:"Herb-marinated chicken with lemon, seasonal vegetables and rice.",tags:["popular","gluten-aware"]},
+ {name:"Mushroom Risotto",cat:"Mains",price:165,desc:"Creamy arborio rice with mushrooms, parmesan and fresh herbs.",tags:["vegetarian"]},
+ {name:"Chicken Parmigiana",cat:"Mains",price:195,desc:"Crumbed chicken, tomato sauce, mozzarella and fries.",tags:["popular"]},
+ {name:"Garden Salad",cat:"Starters",price:89,desc:"Mixed leaves, cucumber, tomato, avocado and house dressing.",tags:["vegetarian","vegan option"]},
+ {name:"Tomato Bruschetta",cat:"Starters",price:75,desc:"Toasted bread with tomato, basil and olive oil.",tags:["vegetarian"]},
+ {name:"Classic Tiramisu",cat:"Desserts",price:79,desc:"Coffee-soaked sponge layered with mascarpone cream.",tags:["vegetarian"]},
+ {name:"Sparkling Lemonade",cat:"Drinks",price:42,desc:"Fresh lemon, sparkling water and mint.",tags:["vegan"]}
+];
+let active="All",basket=[],points=Number(localStorage.getItem("elham_demo_points")||120);
+const money=n=>"R"+n.toFixed(2);
+function renderCategories(){let cats=["All",...new Set(dishes.map(d=>d.cat))];document.querySelector("#categories").innerHTML=cats.map(c=>'<button class="category '+(active===c?'active':'')+'" onclick="active=\''+c+'\';renderCategories();renderMenu()">'+c+'</button>').join("")}
+function renderMenu(){let list=active==="All"?dishes:dishes.filter(d=>d.cat===active);document.querySelector("#menu").innerHTML=list.map(d=>'<article class="item"><div class="item-top"><h3>'+d.name+'</h3><span class="price">'+money(d.price)+'</span></div><p>'+d.desc+'</p><div class="row"><span class="small">'+d.tags.join(" · ")+'</span><button class="add" onclick="addToCart(\''+d.name+'\')">Add</button></div></article>').join("")}
+function addToCart(name){let d=dishes.find(x=>x.name===name);basket.push(d);renderCart()}
+function renderCart(){let el=document.querySelector("#cart");el.innerHTML=basket.length?basket.map((d,i)=>'<div class="cartline"><span>'+d.name+'</span><span>'+money(d.price)+' <button class="add" onclick="basket.splice('+i+',1);renderCart()">×</button></span></div>').join(""):'<p class="muted">Your basket is empty.</p>';document.querySelector("#total").textContent=money(basket.reduce((s,d)=>s+d.price,0))}
+function placeDemoOrder(){if(!basket.length){alert("Add an item first.");return}alert("Demo order preview complete. No real order or payment was submitted.");basket=[];renderCart()}
+function earnDemoPoints(){points+=10;localStorage.setItem("elham_demo_points",points);document.querySelector("#points").textContent=points}
+function askAssistant(){let input=document.querySelector("#question"),q=input.value.trim();if(!q)return;let chat=document.querySelector("#chat");chat.innerHTML+='<div class="bubble user">'+escapeHtml(q)+'</div>';let s=q.toLowerCase(),answer;
+if(s.includes("vegetarian")||s.includes("vegan"))answer="Vegetarian choices include Mushroom Risotto, Garden Salad and Tomato Bruschetta. The Sparkling Lemonade is also vegan. Please confirm ingredients and preparation with restaurant staff for allergy or dietary needs.";
+else if(s.includes("chicken"))answer="We have Grilled Lemon Chicken and Chicken Parmigiana. The menu lists both under Mains.";
+else if(s.includes("popular")||s.includes("recommend"))answer="The demo menu marks Grilled Lemon Chicken and Chicken Parmigiana as popular choices.";
+else if(s.includes("price")||s.includes("cost"))answer="Prices are shown beside each menu item. Add an item to your basket to preview the total.";
+else answer="I can help with vegetarian choices, chicken dishes, popular items and menu prices in this demo.";
+chat.innerHTML+='<div class="bubble bot">'+answer+'</div>';chat.scrollTop=chat.scrollHeight;input.value=""}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelector("#signup").addEventListener("submit",e=>{e.preventDefault();document.querySelector("#signupMsg").textContent="Thanks! Demo registration complete. Your details have not left this device.";e.target.reset()});
+document.querySelector("#points").textContent=points;renderCategories();renderMenu();renderCart();
+</script>
+</body></html>
