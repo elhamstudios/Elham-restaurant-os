@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090711">
   <title>Bella Casa | ELHAM Restaurant OS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{--bg:#090711;--panel:#151122;--panel2:#1d1730;--purple:#a879ff;--pink:#e1a2ff;--text:#f7f2ff;--muted:#b9afc9;--line:#302642;--green:#a9f0c0}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#291647 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -49,9 +50,35 @@
     <div class="card"><h2>Join the rewards club</h2><p class="muted">Register for updates and loyalty features. This demo does not send your details anywhere.</p><form class="form" id="signup"><label>Your name<input name="name" required maxlength="80" placeholder="Name"></label><label>Email address<input name="email" type="email" required maxlength="160" placeholder="you@example.com"></label><label style="display:flex;gap:8px;align-items:flex-start"><input style="width:auto;margin:2px 0" type="checkbox" required> I agree to this demo collecting my details for the loyalty experience.</label><button class="pill" type="submit">Join the demo</button></form><div id="signupMsg" class="notice"></div></div>
     <div class="card"><h2>Your order preview</h2><div id="cart"><p class="muted">Your basket is empty.</p></div><div class="row"><strong id="total">R0.00</strong><button class="pill" onclick="placeDemoOrder()">Place demo order</button></div><div class="notice">No payment is taken and no order is sent to a kitchen.</div></div>
   </section>
-  <footer>ELHAM Restaurant OS · Prototype 0.1 · Bella Casa is sample content</footer>
+  <footer>ELHAM Restaurant OS · Prototype 0.2 · Bella Casa is sample content<br><span id="dbStatus" class="small">Database: awaiting publishable key</span></footer>
 </div>
-<script>
+ <script>
+/* Supabase browser configuration. Never put a service-role/secret key here. */
+const SUPABASE_URL = "https://omjkqhqvucfyztcakzdh.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+let supabaseClient = null;
+
+async function connectSupabase(){
+  const status = document.querySelector("#dbStatus");
+  if (!window.supabase || !window.supabase.createClient) {
+    status.textContent = "Database: Supabase client library did not load.";
+    return;
+  }
+  if (SUPABASE_PUBLISHABLE_KEY === "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE") {
+    status.textContent = "Database: add your Supabase publishable key in the configuration section.";
+    return;
+  }
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const { error } = await supabaseClient.from("restaurants").select("id").limit(1);
+    if (error) throw error;
+    status.textContent = "Database: connected successfully.";
+  } catch (error) {
+    console.error("Supabase connection check failed:", error);
+    status.textContent = "Database: connection check failed — check the key and API settings.";
+  }
+}
+
 const dishes=[
  {name:"Grilled Lemon Chicken",cat:"Mains",price:189,desc:"Herb-marinated chicken with lemon, seasonal vegetables and rice.",tags:["popular","gluten-aware"]},
  {name:"Mushroom Risotto",cat:"Mains",price:165,desc:"Creamy arborio rice with mushrooms, parmesan and fresh herbs.",tags:["vegetarian"]},
@@ -78,6 +105,6 @@ else answer="I can help with vegetarian choices, chicken dishes, popular items a
 chat.innerHTML+='<div class="bubble bot">'+answer+'</div>';chat.scrollTop=chat.scrollHeight;input.value=""}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.querySelector("#signup").addEventListener("submit",e=>{e.preventDefault();document.querySelector("#signupMsg").textContent="Thanks! Demo registration complete. Your details have not left this device.";e.target.reset()});
-document.querySelector("#points").textContent=points;renderCategories();renderMenu();renderCart();
+document.querySelector("#points").textContent=points;renderCategories();renderMenu();renderCart();connectSupabase();
 </script>
 </body></html>
